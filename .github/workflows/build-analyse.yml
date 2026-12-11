@@ -2,17 +2,17 @@ name: Xcode - Build and Analyze
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "feature/fps-and-network-speed" ]
   pull_request:
     branches: [ "main" ]
 
 env:
-  XCODE_VERSION: '15.4'
+  XCODE_VERSION: '16.4'
 
 jobs:
   build:
     name: Build and analyse using xcodebuild command
-    runs-on: macos-14
+    runs-on: macos-15
 
     steps:
       - name: Setup Xcode version
