@@ -10,12 +10,12 @@ on:
 env:
   THEOS: ''
   PKG_VERSION: ''
-  XCODE_VERSION: '15.4'
+  XCODE_VERSION: '16.4'
 
 jobs:
   build:
     name: Build and upload release package for TrollStore
-    runs-on: macos-14
+    runs-on: macos-15
 
     steps:
       - name: Setup Xcode version
