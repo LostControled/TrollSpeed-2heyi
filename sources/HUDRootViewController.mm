@@ -129,7 +129,6 @@ static uint8_t HUD_SHOW_DOWNLOAD_SPEED_FIRST = 1;
 static uint8_t HUD_SHOW_SECOND_SPEED_IN_NEW_LINE = 0;
 static const char *HUD_UPLOAD_PREFIX = "▲";
 static const char *HUD_DOWNLOAD_PREFIX = "▼";
-static uint8_t HUD_DISPLAY_MODE = 0;  // 0=Speed, 1=FPS
 
 typedef struct {
     uint64_t inputBytes;
@@ -610,9 +609,6 @@ static const CACornerMask kCornerMaskAll = kCALayerMinXMinYCorner | kCALayerMaxX
         [_containerView setupContainerAsDisplayContentInScreenshots];
     }
 
-    BOOL displayMode = [self displayMode];
-    HUD_DISPLAY_MODE = displayMode;
-
     prevInputBytes = 0;
     prevOutputBytes = 0;
     needsBaselineReset = YES;
@@ -666,13 +662,6 @@ static const CACornerMask kCornerMaskAll = kCALayerMinXMinYCorner | kCALayerMaxX
 {
     [self loadUserDefaults:NO];
     NSNumber *mode = [_userDefaults objectForKey:HUDUserDefaultsKeySingleLineMode];
-    return mode != nil ? [mode boolValue] : NO;
-}
-
-- (BOOL)displayMode
-{
-    [self loadUserDefaults:NO];
-    NSNumber *mode = [_userDefaults objectForKey:HUDUserDefaultsKeyDisplayMode];
     return mode != nil ? [mode boolValue] : NO;
 }
 
@@ -834,14 +823,28 @@ static const CACornerMask kCornerMaskAll = kCALayerMinXMinYCorner | kCALayerMaxX
 - (void)updateSpeedLabel
 {
     log_debug(OS_LOG_DEFAULT, "updateSpeedLabel");
-    NSAttributedString *attributedText;
-    if (HUD_DISPLAY_MODE == 1) {
-        attributedText = formattedFPSAttributedString(_isFocused);
-    } else {
-        attributedText = formattedAttributedString(_isFocused);
+
+    // Keep both existing data sources active: compositor FPS and network throughput.
+    NSAttributedString *speedText = formattedAttributedString(_isFocused);
+    NSAttributedString *fpsText = formattedFPSAttributedString(_isFocused);
+    NSMutableAttributedString *combinedText = [[NSMutableAttributedString alloc] init];
+
+    if (fpsText.length > 0) {
+        [combinedText appendAttributedString:fpsText];
     }
-    if (attributedText) {
-        [_speedLabel setAttributedText:attributedText];
+
+    if (speedText.length > 0) {
+        if (combinedText.length > 0) {
+            NSAttributedString *lineSeparator = [[NSAttributedString alloc] initWithString:@"\n" attributes:@{
+                NSFontAttributeName: [UIFont boldSystemFontOfSize:HUD_FONT_SIZE]
+            }];
+            [combinedText appendAttributedString:lineSeparator];
+        }
+        [combinedText appendAttributedString:speedText];
+    }
+
+    if (combinedText.length > 0) {
+        [_speedLabel setAttributedText:combinedText];
     }
     [_speedLabel sizeToFit];
 }
