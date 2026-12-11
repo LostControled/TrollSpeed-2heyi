@@ -9,12 +9,12 @@ on:
 env:
   THEOS: ''
   PKG_VERSION: ''
-  XCODE_VERSION: '15.4'
+  XCODE_VERSION: '16.4'
 
 jobs:
   build:
     name: Build modified TrollSpeed TIPA
-    runs-on: macos-14
+    runs-on: macos-15
 
     steps:
       - name: Setup Xcode version
@@ -26,6 +26,9 @@ jobs:
         run: |
           HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK=1 brew install dpkg make libplist openssl@3 ldid-procursus
           echo "/usr/local/opt/make/libexec/gnubin" >> $GITHUB_PATH
+
+      - name: Install xcpretty
+        run: gem install xcpretty
 
       - name: Checkout roothide/theos
         uses: actions/checkout@v4
