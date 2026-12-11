@@ -50,8 +50,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          repository: Lessica/TrollSpeed
-          ref: main
+          repository: ${{ github.repository }}
+          ref: ${{ github.ref }}
           path: TrollSpeed
           submodules: recursive
 
