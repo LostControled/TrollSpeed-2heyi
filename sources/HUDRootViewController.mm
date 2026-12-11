@@ -448,7 +448,7 @@ static NSAttributedString *formattedFPSAttributedString(BOOL isFocused)
             needsFPSBaselineReset = NO;
             shouldUpdateSpeedLabel = YES;
 
-            NSString *fpsString = @"0 FPS";
+            NSString *fpsString = @"  0 FPS";
             return [[NSAttributedString alloc] initWithString:fpsString attributes:@{
                 NSFontAttributeName: [UIFont monospacedDigitSystemFontOfSize:HUD_FONT_SIZE weight:HUD_FONT_WEIGHT]
             }];
@@ -465,7 +465,7 @@ static NSAttributedString *formattedFPSAttributedString(BOOL isFocused)
 
         shouldUpdateSpeedLabel = YES;
 
-        NSString *fpsString = [NSString stringWithFormat:@"%.0f FPS", fps];
+        NSString *fpsString = [NSString stringWithFormat:@"%3.0f FPS", fps];
         NSAttributedString *attributedString = [[NSAttributedString alloc] initWithString:fpsString attributes:@{
             NSFontAttributeName: [UIFont monospacedDigitSystemFontOfSize:HUD_FONT_SIZE weight:HUD_FONT_WEIGHT]
         }];
@@ -824,7 +824,7 @@ static const CACornerMask kCornerMaskAll = kCALayerMinXMinYCorner | kCALayerMaxX
 {
     log_debug(OS_LOG_DEFAULT, "updateSpeedLabel");
 
-    // Keep both existing data sources active: compositor FPS and network throughput.
+    // Keep the two existing data sources in fixed side-by-side columns.
     NSAttributedString *speedText = formattedAttributedString(_isFocused);
     NSAttributedString *fpsText = formattedFPSAttributedString(_isFocused);
     NSMutableAttributedString *combinedText = [[NSMutableAttributedString alloc] init];
@@ -833,14 +833,27 @@ static const CACornerMask kCornerMaskAll = kCALayerMinXMinYCorner | kCALayerMaxX
         [combinedText appendAttributedString:fpsText];
     }
 
+    // Reserve a fixed network column even during the first sampling interval.
+    NSAttributedString *columnSeparator = [[NSAttributedString alloc] initWithString:@"  " attributes:@{
+        NSFontAttributeName: [UIFont monospacedDigitSystemFontOfSize:HUD_FONT_SIZE weight:HUD_FONT_WEIGHT]
+    }];
+    [combinedText appendAttributedString:columnSeparator];
+
     if (speedText.length > 0) {
-        if (combinedText.length > 0) {
-            NSAttributedString *lineSeparator = [[NSAttributedString alloc] initWithString:@"\n" attributes:@{
-                NSFontAttributeName: [UIFont boldSystemFontOfSize:HUD_FONT_SIZE]
-            }];
-            [combinedText appendAttributedString:lineSeparator];
-        }
         [combinedText appendAttributedString:speedText];
+    }
+
+    // Pad the right column so changing values/units do not move the HUD.
+    const NSUInteger networkColumnCharacters = 26;
+    NSUInteger networkCharacters = speedText.length;
+    if (networkCharacters < networkColumnCharacters) {
+        NSString *padding = [@"" stringByPaddingToLength:(networkColumnCharacters - networkCharacters)
+                                               withString:@" "
+                                          startingAtIndex:0];
+        NSAttributedString *paddingText = [[NSAttributedString alloc] initWithString:padding attributes:@{
+            NSFontAttributeName: [UIFont monospacedDigitSystemFontOfSize:HUD_FONT_SIZE weight:HUD_FONT_WEIGHT]
+        }];
+        [combinedText appendAttributedString:paddingText];
     }
 
     if (combinedText.length > 0) {
