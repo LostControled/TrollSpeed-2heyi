@@ -20,6 +20,9 @@ jobs:
         with:
           xcode-version: ${{ env.XCODE_VERSION }}
 
+      - name: Install xcpretty
+        run: gem install xcpretty
+
       - name: Checkout
         uses: actions/checkout@v4
 
